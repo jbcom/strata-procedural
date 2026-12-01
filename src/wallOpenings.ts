@@ -136,12 +136,14 @@ export function createWallOpeningPlan(options: WallOpeningPlanOptions): WallPlan
     requireFiniteNumber(OPERATION, `opening ${index} bottom`, opening.bottom);
     dimension(`opening ${index} width`, opening.width);
     dimension(`opening ${index} height`, opening.height);
+    const left = zero(opening.left);
+    const bottom = zero(opening.bottom);
     const rect = {
       id: opening.id,
-      left: zero(opening.left),
-      bottom: zero(opening.bottom),
-      right: opening.left + opening.width,
-      top: opening.bottom + opening.height,
+      left,
+      bottom,
+      right: left + opening.width,
+      top: bottom + opening.height,
     };
     if (
       rect.left < wall.left ||

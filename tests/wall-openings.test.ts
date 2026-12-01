@@ -9,7 +9,7 @@ import {
 
 const options = { width: 8, height: 6, thickness: 0.5 };
 const door: WallOpeningRect = { id: "door", left: -1, bottom: 0, width: 2, height: 3 };
-const window: WallOpeningRect = { id: "window", left: 1.5, bottom: 3, width: 2, height: 2 };
+const windowOpening: WallOpeningRect = { id: "window", left: 1.5, bottom: 3, width: 2, height: 2 };
 const capacity = (solid: WallSolid) => solid.size.x * solid.size.y * solid.size.z;
 const overlaps = (a: WallSolid, b: WallSolid) =>
   Math.min(a.max.x, b.max.x) > Math.max(a.min.x, b.min.x) &&
@@ -68,7 +68,7 @@ describe("createWallOpeningPlan", () => {
   });
 
   it("cuts floor doors and interior windows through the same full-depth solid plan", () => {
-    const plan = createWallOpeningPlan({ ...options, openings: [door, window] });
+    const plan = createWallOpeningPlan({ ...options, openings: [door, windowOpening] });
     verify(plan);
     const opening = plan.openings[0];
     expect(opening.id).toBe("door");
@@ -81,7 +81,7 @@ describe("createWallOpeningPlan", () => {
       lintel: { x: 0, y: 3, z: 0 },
     });
     expect(createWallOpeningPlan({ ...options, openings: [door] }).solids).toHaveLength(3);
-    expect(createWallOpeningPlan({ ...options, openings: [window] }).solids).toHaveLength(4);
+    expect(createWallOpeningPlan({ ...options, openings: [windowOpening] }).solids).toHaveLength(4);
   });
 
   it("accepts wall-boundary, shared-edge and shared-corner adjacency without zero-sized solids", () => {
@@ -108,7 +108,7 @@ describe("createWallOpeningPlan", () => {
   });
 
   it("is input-order independent, owns its snapshots and deeply freezes the output", () => {
-    const input = [{ ...window }, { ...door }];
+    const input = [{ ...windowOpening }, { ...door }];
     const before = JSON.stringify(input),
       plan = createWallOpeningPlan({ ...options, openings: input });
     expect(JSON.stringify(input)).toBe(before);
@@ -153,7 +153,7 @@ describe("createWallOpeningPlan", () => {
     expect(() =>
       createWallOpeningPlan({
         ...options,
-        openings: [door, { ...window, left: 1 - 1e-12, bottom: 1 }],
+        openings: [door, { ...windowOpening, left: 1 - 1e-12, bottom: 1 }],
       }),
     ).toThrow(/overlap/);
     expect(() =>
@@ -179,7 +179,7 @@ describe("createWallOpeningPlan", () => {
     ])
       expect(() => createWallOpeningPlan({ ...options, openings: [opening] })).toThrow();
     expect(() =>
-      createWallOpeningPlan({ ...options, openings: [door, { ...window, id: door.id }] }),
+      createWallOpeningPlan({ ...options, openings: [door, { ...windowOpening, id: door.id }] }),
     ).toThrow(/unique/);
     expect(() =>
       createWallOpeningPlan({
