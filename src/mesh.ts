@@ -24,6 +24,7 @@ export { superellipsePoint2D, superellipseHalfDepth2D } from "./superellipseSect
 export type { SuperellipseSection2D } from "./superellipseSections.js";
 export { createParametricSheetMesh } from "./parametricSheet.js";
 export type { ParametricSheetMesh, ParametricSheetMeshOptions } from "./parametricSheet.js";
+export { createGabledPanels, type GabledPanelsOptions } from "./gabledPanels.js";
 export { createRevolvedSurfaceMesh } from "./revolvedSurface.js";
 export type {
   RevolvedAngularDomain,

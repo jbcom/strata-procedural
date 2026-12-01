@@ -702,6 +702,8 @@ contracts still require triangles. Normal correction considers retained faces on
 
 ### Parametric sheets
 
+`createGabledPanels({ width, depth, rise, sag?, tileSize? })` returns separate `panels.left` and `panels.right` with outward-facing normals and line anchors for `leftEave`, `ridge` and `rightEave`. The center of the footprint is at the origin. Eaves run along local Z at Y=0, and the ridge runs along local Z at Y=`rise`. `sag` defaults to zero and can be at most one quarter of `rise`. It rounds only the interior of each panel; its four edges and the anchors stay fixed. `tileSize` defaults to one and sets nominal repeats along the slope and ridge. Width, depth, rise and tile size must be positive finite numbers. The constructor returns surface meshes and attachment coordinates; consumers supply material, thickness and collision behavior.
+
 `createParametricSheetMesh(options)` maps a unit-square grid through
 `positionAt(u, v): Vec3`, with `u = column / (columns - 1)` and
 `v = row / (rows - 1)`. `columns` and `rows` are sample-vertex counts:

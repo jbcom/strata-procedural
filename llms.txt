@@ -92,6 +92,9 @@
 - Sheets sample each height once and preserve valid smooth normals; conflicting
   incident corners are duplicated with outward face normals. Returned vertex count
   and index width may increase within the one-million-vertex bound.
+- `createGabledPanels` builds two sheets with eave and ridge line anchors.
+  Optional sag reshapes the interior and keeps each boundary fixed. Material
+  and structural support are consumer-owned.
 - `createParametricSheetMesh` maps a unit grid with a `Vec3` position callback,
   optional UV/authored-normal callbacks, generated grid or retained-face
   area-weighted normals, and cell/vertex masks. `insideAt` is an orientation
