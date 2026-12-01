@@ -328,6 +328,24 @@ explicit numeric limits. These functions do not choose height interpolation,
 projection into 3D, thickness, ridges, normals, volume, or curve metrics. Their
 parameterization is distinct from the existing revolved mesh's true polar angle.
 
+## Solid wall planning boundary
+
+`wallOpenings` subtracts bounded explicit rectangles from one finite local wall
+frame and exports through root and `mesh`. It emits frozen, owned numeric volumes
+and opening alignment coordinates; it does not emit a scene, a collider, materials
+or door behavior. Consumers apply the same remaining solids to both geometry and
+collision. An opening's coordinates describe a cut, not an independent guarantee
+of a physical trim/reveal surface where cuts meet.
+
+Validation checks finite positive dimensions, unique bounded IDs, contained cut
+bounds and strict positive-area overlap. Shared edges/corners remain legal.
+Height bands and ordered active horizontal intervals produce disjoint solids;
+matching intervals coalesce vertically before canonical ordering. At most 128
+openings and 16,384 solids bound generation. Dimensions are at most 1,000,000 local
+units; derived half extents and volumes must remain positive and finite. There is
+no epsilon-based topology repair or Float32 conversion. Rendering, physics precision
+and wall placement stay at the consuming boundary.
+
 ## Curve metric boundary
 
 The root/mesh adaptive metric snapshots a deterministic Vec3 callback into owned,

@@ -69,12 +69,18 @@ export type {
   RevolvedMeshOptions,
   SheetMeshOptions,
   GabledPanelsOptions,
+  WallOpeningRect,
+  WallSolid,
+  WallOpeningPlan,
+  WallOpeningPlanOptions,
+  WallPlan,
   SweptMeshOptions,
   SuperellipseSection2D,
 } from "./mesh.js";
 export {
   createCurveArcLengthTable,
   createGabledPanels,
+  createWallOpeningPlan,
   curveArcLengthAt,
   curveParameterAtArcLength,
   createParametricSheetMesh,
