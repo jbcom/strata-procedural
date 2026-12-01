@@ -13,7 +13,7 @@ consumers keep their dependency boundary explicit.
 | `strata-procedural/sdf` | `sdSphere`, `sdPlane`, `sdBox`, `opUnion`, `opIntersection`, `opSubtraction`, `opSmoothUnion`, `opSmoothSubtraction` | none |
 | `strata-procedural/terrain` | `createBiomeVariationField`, `createSeededTerrainField`, `composeScalarField2D`, `transformScalarField2D`, `createDirectionalField2D`, `createSmoothMask2D`, scalar-grid and signed-vector codecs, and terrain/field types | none |
 | `strata-procedural/materials` | Surface plans, samplers, composition, wear, UV diagnostics, triplanar sampling, atlas bakes, and `bakeTangentNormalMap` | none |
-| `strata-procedural/mesh` | `createRevolvedMesh`, `createRevolvedSurfaceMesh`, `createSweptMesh`, `createSheetMesh`, `createParametricSheetMesh`, `createCurveArcLengthTable`, `curveArcLengthAt`, `curveParameterAtArcLength`, `superellipsePoint2D`, `superellipseHalfDepth2D`, and mesh types | none |
+| `strata-procedural/mesh` | `createRevolvedMesh`, `createRevolvedSurfaceMesh`, `createSweptMesh`, `createSheetMesh`, `createParametricSheetMesh`, `createWallOpeningPlan`, `createCurveArcLengthTable`, `curveArcLengthAt`, `curveParameterAtArcLength`, `superellipsePoint2D`, `superellipseHalfDepth2D`, and mesh types | none |
 | `strata-procedural/shaders` | `seededSurfaceNoiseGlsl`, `segmentCoverageGlsl`, `scalarGrid16Glsl`, `signedVector8Glsl`, `replaceOrThrow`, `applyShaderPatches` | none |
 | `strata-procedural/surface-fields` | Scalar-profile, explicit differential, relief-frame, uniform-packing, and GLSL APIs | none |
 | `strata-procedural/three` | `createThreeHeightfieldGeometry`, `createThreeMeshGeometry`, `createThreeSurfaceTextures`, `snapshotThreeStaticMeshes`, `createThreeTriplanarMaterial` | `three` peer |
@@ -699,6 +699,55 @@ grid bounds are checked before either callback. An all-false selection produces
 an empty index buffer with complete sampled attributes. The generic Three mesh
 adapter accepts this empty surface; the heightfield adapter and UV analysis/atlas
 contracts still require triangles. Normal correction considers retained faces only.
+
+### Wall opening plans
+
+Root and `strata-procedural/mesh` export `createWallOpeningPlan(options)` and
+`WallOpeningPlanOptions`, `WallOpeningRect`, `WallOpeningPlan`, `WallSolid`, `WallPlan`.
+The options are positive finite `width`, `height`, `thickness`, and an optional
+readonly `openings` array. Local X runs from `-width/2` to `width/2`, Y from zero
+to `height`, and Z from `-thickness/2` to `thickness/2`. The function creates a
+numeric solid plan, not triangle buffers or a renderer/physics object.
+
+Each `WallOpeningRect` has a unique nonblank string `id` and finite `left`,
+`bottom`, positive `width`, positive `height`. Left and bottom are the rectangle's
+minimum X and Y. Every opening removes the full wall thickness. Bottom zero is
+a floor door; a positive bottom leaves a sill below a window. Cuts may touch any
+wall boundary or each other at shared edges/corners, including a full-wall cut
+with no remaining solids. Strict positive-area opening overlap is rejected;
+there is no tolerance that silently accepts a small overlap or snaps coordinates.
+
+The frozen, owned `WallPlan` contains:
+
+| Field | Meaning |
+| --- | --- |
+| `bounds` | Original wall volume with frozen `min`, `max`, `center`, `size` Vec3 records |
+| `frontZ`, `backZ` | Positive and negative wall face coordinates along local Z |
+| `openings` | Ordered records with the original `id`, a full-depth cut `volume`, and alignment `anchors` |
+| `solids` | Disjoint remaining rectangular volumes, each with `min`, `max`, `center`, `size` |
+
+Solid interiors neither overlap each other nor any cut. Shared solid boundary
+faces are permitted. Horizontal height bands are subtracted and identical X spans
+coalesce vertically. Solids sort by bottom, left, top, right; openings use that
+order and then their ID. Input order does not affect the plan. Consumers should
+build both rendering and collision from `solids`, never the original full bounds
+with a visual opening painted over them.
+
+The opening `anchors.leftJamb`, `rightJamb`, `sill`, `lintel` are center points of
+the declared rectangle's four edges at Z=0. The cut volume supplies endpoints and
+`frontZ`/`backZ` supply face offsets. These are alignment coordinates, not claims
+that every declared edge has an exposed solid reveal: adjacent cuts can remove
+the shared jamb, and a floor door has no wall below its sill. Consumers choose
+trim, materials, hinges, placement transforms, collision adapters and behavior.
+
+Each dimension is at most 1,000,000 local units, each ID at most 128 characters,
+and one plan accepts at most 128 openings and emits at most 16,384 solid volumes.
+The bounded band algorithm avoids a full X/Y cell grid. Derived bounds, nonzero
+half extents and finite positive volume must survive JavaScript arithmetic;
+overflow, underflow and collapsed edges are rejected. Plan coordinates remain
+JavaScript numbers, not quantized Float32 mesh attributes. Consumers retain the
+precision policy of their selected renderer/physics adapter. No callbacks,
+randomness, materials, browser APIs or optional rendering peers are used.
 
 ### Parametric sheets
 

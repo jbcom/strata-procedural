@@ -25,6 +25,8 @@ export type { SuperellipseSection2D } from "./superellipseSections.js";
 export { createParametricSheetMesh } from "./parametricSheet.js";
 export type { ParametricSheetMesh, ParametricSheetMeshOptions } from "./parametricSheet.js";
 export { createGabledPanels, type GabledPanelsOptions } from "./gabledPanels.js";
+export { createWallOpeningPlan } from "./wallOpenings.js";
+export type { WallOpeningRect, WallSolid, WallOpeningPlan, WallOpeningPlanOptions, WallPlan } from "./wallOpenings.js";
 export { createRevolvedSurfaceMesh } from "./revolvedSurface.js";
 export type {
   RevolvedAngularDomain,

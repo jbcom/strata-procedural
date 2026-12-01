@@ -95,6 +95,16 @@
 - `createGabledPanels` builds two sheets with eave and ridge line anchors.
   Optional sag reshapes the interior and keeps each boundary fixed. Material
   and structural support are consumer-owned.
+- Root/mesh `createWallOpeningPlan({width,height,thickness,openings?})` returns
+  frozen original `bounds`, disjoint full-depth `solids` and opening cut volumes
+  with jamb/sill/lintel alignment centers. Local X is centered, Y starts at the
+  floor, Z is centered thickness. Cuts use unique `{id,left,bottom,width,height}`
+  rectangles; floor doors, windows and exact boundary adjacency are legal.
+  Positive-area overlap, invalid/collapsed arithmetic and out-of-bounds cuts throw.
+  Limits: 128 openings, 16,384 solids, dimensions <= 1,000,000 local units, IDs <=
+  128 characters. Canonical ordering is bottom/left/top/right, then opening ID.
+  Adjacent openings share void edges, so alignment coordinates do not guarantee
+  physical reveals. No renderer, physics, material, hinge or behavior ownership.
 - `createParametricSheetMesh` maps a unit grid with a `Vec3` position callback,
   optional UV/authored-normal callbacks, generated grid or retained-face
   area-weighted normals, and cell/vertex masks. `insideAt` is an orientation

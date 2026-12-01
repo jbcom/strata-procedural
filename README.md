@@ -154,7 +154,7 @@ image files and applying them to a material remain consumer work.
 | `strata-procedural/sdf` | Sphere, plane, box, and boolean/smooth distance operations |
 | `strata-procedural/terrain` | Ordered scalar fields, directional projection, smooth masks, seeded terrain, heightfields, and scatter |
 | `strata-procedural/materials` | Surface plans, samples, bakes, and bake manifests |
-| `strata-procedural/mesh` | Revolved profiles and section surfaces, transported sweeps, and height or parametric sheets |
+| `strata-procedural/mesh` | Revolved profiles and section surfaces, transported sweeps, height or parametric sheets, and solid wall opening plans |
 | `strata-procedural/shaders` | GLSL seeded noise and checked literal shader patches |
 | `strata-procedural/surface-fields` | Periodic and clamped scalar profiles, relief frames, and cubic-Hermite GLSL |
 | `strata-procedural/three` | Mesh geometry, copied static mesh snapshots, surface textures, and triplanar materials |
@@ -163,6 +163,20 @@ image files and applying them to a material remain consumer work.
 Only these package-exported paths are public API. See [docs/API.md](docs/API.md) for
 the exported symbols and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for boundaries
 and intentional limits.
+
+## Plan walls with real openings
+
+`createWallOpeningPlan` is exported from root and `strata-procedural/mesh`.
+It subtracts explicit rectangular through-openings from a finite wall and returns
+disjoint full-thickness solid volumes. Rendering and collision can consume the
+same bounds, centers and sizes instead of keeping a solid collider behind a door.
+Local X spans the centered wall width, Y starts at the floor, and Z spans the
+centered thickness. Openings use unique IDs and `left`, `bottom`, `width`, `height`.
+Floor doors, windows, shared edges and shared corners are accepted; positive-area
+overlap and out-of-bounds cuts are rejected. Plans are copied, sorted and frozen.
+Opening alignment coordinates support jamb, sill and lintel placement without
+assigning materials, hinges or interaction behavior. See the
+[wall opening contract](docs/API.md#wall-opening-plans) for precision and budgets.
 
 ## Build mapped meshes
 
