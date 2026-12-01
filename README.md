@@ -218,6 +218,11 @@ after any corner-normal repair. Optional `includeCell` and `includeVertex`
 callbacks remove connectivity, while sampled positions and UVs remain available.
 Mapped sheets also accept an explicit `winding` for coherent folded surfaces;
 it cannot be combined with the point-based `insideAt` orientation hint.
+
+`createGabledPanels` composes two parametric sheets with shared ridge and eave
+anchors. A rigid cover and a sagging textile can share the same attachment
+geometry and take distinct materials.
+
 See the [mesh contract](docs/API.md#portable-meshes-and-reskinning) for normal,
 seam, validation and resource limits. These pure constructors do not choose
 placement, skinning, materials, collision or renderer policy.

@@ -68,11 +68,13 @@ export type {
   RevolveProfilePoint,
   RevolvedMeshOptions,
   SheetMeshOptions,
+  GabledPanelsOptions,
   SweptMeshOptions,
   SuperellipseSection2D,
 } from "./mesh.js";
 export {
   createCurveArcLengthTable,
+  createGabledPanels,
   curveArcLengthAt,
   curveParameterAtArcLength,
   createParametricSheetMesh,

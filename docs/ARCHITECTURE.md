@@ -139,6 +139,7 @@ Empty indexed sheets keep validated attributes and can pass through the generic
 Three mesh adapter without relaxing the heightfield or UV-analysis contracts.
 
 Parametric sheets map a unit grid to arbitrary finite `Vec3` positions.
+The gabled panel helper composes two such sheets. Its attachment edges are analytical and remain independent of panel sampling and reshaping. Construction, material, simulation and support policy remain consumer-owned.
 Their default grid normals derive from the full sampled grid; optional
 area-weighted normals accumulate retained indexed faces in Float64.
 Optional authored normals are kept as supplied after normalization and reject
