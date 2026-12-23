@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.4.0](https://github.com/jbcom/strata-procedural/compare/v0.3.0...v0.4.0) (2026-12-23)
+
+
+### Features
+
+* **mesh:** compose gable panels with stable attachment edges ([baf3921](https://github.com/jbcom/strata-procedural/commit/baf39211669d0793f57dfd06996d7346cc9d10d6))
+* **mesh:** compose gable panels with stable ridge and eave anchors ([c681108](https://github.com/jbcom/strata-procedural/commit/c6811083736f2652d34c3bd26215649ed3a3751b))
+* **mesh:** extract surfaces from signed fields in joining blocks ([9ee8f6e](https://github.com/jbcom/strata-procedural/commit/9ee8f6eae6fa2cb580a5529d3e279357f19333a3))
+* **mesh:** extract surfaces from signed fields in joining blocks ([80e7787](https://github.com/jbcom/strata-procedural/commit/80e7787dc3d02ce5e2468038bc5345eb2b88d91c))
+* **mesh:** plan solid walls with explicit openings ([17294c7](https://github.com/jbcom/strata-procedural/commit/17294c7cbcc09ecf41d016f3c5e1b8620c44459d))
+* **mesh:** plan walls with aligned openings and collision volumes ([0b26199](https://github.com/jbcom/strata-procedural/commit/0b26199d798d3d7df35c1723b5d2e8a6b0b9c387))
+
+
+### Bug Fixes
+
+* keep isosurface meshes sound at extreme values ([e241e08](https://github.com/jbcom/strata-procedural/commit/e241e086548ae6319445c5b8c9ca135ac7c44390))
+
 ## [0.3.0](https://github.com/jbcom/strata-procedural/compare/v0.2.2...v0.3.0) (2026-11-25)
 
 
