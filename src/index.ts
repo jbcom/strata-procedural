@@ -74,6 +74,7 @@ export type {
   WallOpeningPlan,
   WallOpeningPlanOptions,
   WallPlan,
+  IsosurfaceMeshOptions,
   SweptMeshOptions,
   SuperellipseSection2D,
 } from "./mesh.js";
@@ -83,6 +84,7 @@ export {
   createWallOpeningPlan,
   curveArcLengthAt,
   curveParameterAtArcLength,
+  createIsosurfaceMesh,
   createParametricSheetMesh,
   createRevolvedMesh,
   createRevolvedSurfaceMesh,

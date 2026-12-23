@@ -129,6 +129,12 @@
 - Optional sheet `includeCell(column, row)` selects cells once in row-major order
   before height sampling. Omitted cells retain sampled vertices/UVs; all-false
   returns empty indices supported by the generic Three mesh adapter.
+- Root/mesh `createIsosurfaceMesh({cellSize,start,cells,distanceAt,normalAt?,uvAt?})` extracts the
+  zero surface of a signed field (negative inside) with surface nets: tunnels, caves, overhangs, SDF
+  solids. `start` and `cells` are integer lattice indices, not metres; node i is at `i * cellSize`.
+  Blocks with one `cellSize` that share a face join exactly. After a local change, rebuild every block
+  whose range `(start - 1.5)..(start + cells + 0.5)`, times `cellSize`, overlaps it on all three axes.
+  Corners round at about one cell; at most 4,000,000 nodes; far blocks beyond Float32 detail throw.
 - `mesh.createParametricSheetMesh` maps column-U/row-V samples to caller-owned Vec3,
   UV and authored/generated normals, with cell/vertex masks and optional copied
   closed-column seams. It is also exported at the root. `sourceVertex` is original

@@ -13,7 +13,7 @@ consumers keep their dependency boundary explicit.
 | `strata-procedural/sdf` | `sdSphere`, `sdPlane`, `sdBox`, `opUnion`, `opIntersection`, `opSubtraction`, `opSmoothUnion`, `opSmoothSubtraction` | none |
 | `strata-procedural/terrain` | `createBiomeVariationField`, `createSeededTerrainField`, `composeScalarField2D`, `transformScalarField2D`, `createDirectionalField2D`, `createSmoothMask2D`, scalar-grid and signed-vector codecs, and terrain/field types | none |
 | `strata-procedural/materials` | Surface plans, samplers, composition, wear, UV diagnostics, triplanar sampling, atlas bakes, and `bakeTangentNormalMap` | none |
-| `strata-procedural/mesh` | `createRevolvedMesh`, `createRevolvedSurfaceMesh`, `createSweptMesh`, `createSheetMesh`, `createParametricSheetMesh`, `createWallOpeningPlan`, `createCurveArcLengthTable`, `curveArcLengthAt`, `curveParameterAtArcLength`, `superellipsePoint2D`, `superellipseHalfDepth2D`, and mesh types | none |
+| `strata-procedural/mesh` | `createRevolvedMesh`, `createRevolvedSurfaceMesh`, `createSweptMesh`, `createSheetMesh`, `createParametricSheetMesh`, `createIsosurfaceMesh`, `createWallOpeningPlan`, `createCurveArcLengthTable`, `curveArcLengthAt`, `curveParameterAtArcLength`, `superellipsePoint2D`, `superellipseHalfDepth2D`, and mesh types | none |
 | `strata-procedural/shaders` | `seededSurfaceNoiseGlsl`, `segmentCoverageGlsl`, `scalarGrid16Glsl`, `signedVector8Glsl`, `replaceOrThrow`, `applyShaderPatches` | none |
 | `strata-procedural/surface-fields` | Scalar-profile, explicit differential, relief-frame, uniform-packing, and GLSL APIs | none |
 | `strata-procedural/three` | `createThreeHeightfieldGeometry`, `createThreeMeshGeometry`, `createThreeSurfaceTextures`, `snapshotThreeStaticMeshes`, `createThreeTriplanarMaterial` | `three` peer |
@@ -748,6 +748,53 @@ overflow, underflow and collapsed edges are rejected. Plan coordinates remain
 JavaScript numbers, not quantized Float32 mesh attributes. Consumers retain the
 precision policy of their selected renderer/physics adapter. No callbacks,
 randomness, materials, browser APIs or optional rendering peers are used.
+
+### Isosurfaces
+
+`createIsosurfaceMesh({ cellSize, start, cells, distanceAt, normalAt?, uvAt? })` turns a signed scalar field into a
+surface. Use it for shapes a height field cannot hold: tunnels, overhangs, arches, caves and anything built with
+the `sdf` operations. `distanceAt(x, y, z)` is negative inside the solid and positive outside; it does not have to be a
+true distance, only finite, deterministic and smooth near zero.
+
+The block is a part of one endless lattice. Node `(i, j, k)` is at `(i, j, k) * cellSize`, `start` is the lattice index
+of the block's lowest corner and `cells` is its size in cells. Because positions come from whole lattice indices, blocks
+with the same `cellSize` that share a face join exactly, with no gap and no doubled triangle:
+
+```ts
+import { createIsosurfaceMesh } from 'strata-procedural/mesh';
+import { opSubtraction } from 'strata-procedural/sdf';
+
+// Ground under a height field, with a round bore along X at Y = 4.
+const rock = (x: number, y: number, z: number) =>
+  opSubtraction(y - heightAt(x, z), Math.hypot(y - 4, z) - 1.6);
+
+const block = (i: number, j: number, k: number) =>
+  createIsosurfaceMesh({ cellSize: 0.5, start: [i * 16, j * 16, k * 16], cells: [16, 16, 16], distanceAt: rock });
+```
+
+When part of the field changes, rebuild every block whose reach overlaps the changed region on all three axes. A
+block's reach on an axis runs from `(start - 1.5) * cellSize` to `(start + cells + 0.5) * cellSize`: one layer of nodes
+below its low face, the nodes on its high face, and half a cell more for the normals. That includes neighbours across
+faces, edges and corners. Leaving one out can open a crack or a seam in the light. With `normalAt` the field is only
+sampled from `(start - 1) * cellSize` to `(start + cells) * cellSize`, but a block whose authored normals or UVs change
+needs rebuilding too.
+
+The method is surface nets: each crossed cell gets one vertex at the mean of its edge crossings. Corners are therefore
+rounded at about one cell, and a wall or gap thinner than a cell can be lost. A crossing is kept at least a hundredth of
+a cell away from a node, so a surface that runs exactly through nodes has no zero-area triangles; it is drawn up to that
+far from its true place. Triangles face the positive side.
+
+Normals are the field's normalized gradient over one cell, or `normalAt(point)`, which is normalized. Where the gradient
+is exactly zero the normal is +Y. UVs are the vertex's X and Z, or `uvAt(point, normal)`; triplanar materials need
+neither. A block without a crossing returns empty arrays.
+
+A block's vertices lie in cells `start - 1` to `start + cells - 1`, so its mesh begins up to a cell below its low faces
+and stops up to a cell short of its high faces, where the next block continues it. Use the mesh's own bounds for
+culling, not the block's box.
+
+Work is one field call for each node, plus six for each vertex without `normalAt`. A block can sample at most 4,000,000
+nodes. Positions are Float32, whose steps grow with distance, so a block too far from the origin for its `cellSize` is
+rejected: with one-metre cells that is 16,384 metres. Keep the field near the origin and move the finished mesh instead.
 
 ### Parametric sheets
 
