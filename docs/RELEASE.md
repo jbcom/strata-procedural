@@ -1,6 +1,6 @@
 # Release policy
 
-`strata-procedural@0.1.0` was published through the owner's secure local npm configuration with provenance explicitly disabled. Its reviewed `v0.1.0` tag and a draft GitHub release are retained as the release record. npm trusted publishing remains pending the owner's security-key setup.
+`strata-procedural@0.1.0` was published through the owner's secure local npm configuration with provenance explicitly disabled. Its reviewed `v0.1.0` tag and a draft GitHub release are retained as the release record.
 
 ## Historical initial release
 
@@ -28,7 +28,8 @@ gh release create v0.1.0 --draft --title "strata-kit 0.1.0" --notes-file CHANGEL
 The canonical GitHub repository is now `jbcom/strata-procedural`, matching the
 npm package. Configure the npm trusted publisher (package settings on npmjs.com) with
 owner `jbcom`, repository `strata-procedural`, workflow filename `release.yml` and no
-environment. The old title in the initial-release record above is historical, not a new release instruction.
+environment. Both have been in place since 2026-12-23, and `0.4.0` was the first version published this way.
+`v0.2.2` and `v0.3.0` were tagged before that and are not on npm; `0.4.0` contains them. The old title in the initial-release record above is historical, not a new release instruction.
 
 `.github/workflows/release.yml` is the only release and publisher workflow. Release Please
 creates releases with `GITHUB_TOKEN`, and events created by that token never start other
