@@ -56,10 +56,14 @@ distance difference is an unsigned indicator, not a Voronoi signed-distance fiel
 
 The `mesh` public subpath also exposes `createParametricSheetMesh` and
 `createRevolvedSurfaceMesh` beside the existing sheet and revolve
-constructors. Both new constructors return renderer-neutral typed arrays and
+constructors. Both constructors return renderer-neutral typed arrays and
 leave material, placement and deformation policy with callers. Their
 callback inputs are normalized parameters, never a hidden random stream;
 repeatability requires pure, order-independent callbacks.
+
+`createIsosurfaceMesh` is the one constructor that starts from a solid instead of a
+surface: it samples a signed field, by coordinate, on a caller-chosen lattice block.
+Which blocks exist, and when a changed field rebuilds them, stays with the caller.
 
 The root package re-exports only the procedural layers. `three` and `r3f` are separate
 package exports with optional peer dependencies, so importing the core does not load a

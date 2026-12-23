@@ -22,6 +22,8 @@ export type {
 } from "./curveArcLength.js";
 export { superellipsePoint2D, superellipseHalfDepth2D } from "./superellipseSections.js";
 export type { SuperellipseSection2D } from "./superellipseSections.js";
+export type { IsosurfaceMeshOptions } from "./isosurface.js";
+export { createIsosurfaceMesh } from "./isosurface.js";
 export { createParametricSheetMesh } from "./parametricSheet.js";
 export type { ParametricSheetMesh, ParametricSheetMeshOptions } from "./parametricSheet.js";
 export { createGabledPanels, type GabledPanelsOptions } from "./gabledPanels.js";
