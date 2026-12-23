@@ -135,6 +135,8 @@
   Blocks with one `cellSize` that share a face join exactly. After a local change, rebuild every block
   whose range `(start - 1.5)..(start + cells + 0.5)`, times `cellSize`, overlaps it on all three axes.
   Corners round at about one cell; at most 4,000,000 nodes; far blocks beyond Float32 detail throw.
+  Not guaranteed manifold: sheets touching diagonally in a cell share an edge among four triangles
+  (every edge use count stays even). A sharply twisted quad can leave a triangle facing inward.
 - `mesh.createParametricSheetMesh` maps column-U/row-V samples to caller-owned Vec3,
   UV and authored/generated normals, with cell/vertex masks and optional copied
   closed-column seams. It is also exported at the root. `sourceVertex` is original

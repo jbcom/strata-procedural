@@ -139,6 +139,93 @@ describe("createIsosurfaceMesh", () => {
     expect(pocket(16_384)).toThrow("too small for Float32");
   });
 
+  it("refuses cells finer than the smallest Float32 step", () => {
+    const tiny = () =>
+      createIsosurfaceMesh({
+        cellSize: 1e-45,
+        start: [0, 0, 0],
+        cells: [2, 2, 2],
+        distanceAt: (_x, y) => y - 5e-46,
+      });
+    expect(tiny).toThrow("too small for Float32");
+  });
+
+  it("places the surface correctly when edge samples differ by more than a double holds", () => {
+    const mesh = createIsosurfaceMesh({
+      cellSize: 1,
+      start: [0, 0, 0],
+      cells: [2, 2, 2],
+      distanceAt: (_x, y) => 1e308 * Math.tanh(4 * (y - 0.5)),
+      normalAt: () => ({ x: 0, y: 1, z: 0 }),
+    });
+    expect(mesh.positions.length).toBeGreaterThan(0);
+    for (let id = 0; id < mesh.positions.length / 3; id += 1)
+      expect(mesh.positions[id * 3 + 1]).toBeCloseTo(0.5, 6);
+  });
+
+  it("takes normals from samples whose difference overflows", () => {
+    // Gentle on the nodes, enormous between them, where only the normals look.
+    const mesh = createIsosurfaceMesh({
+      cellSize: 1,
+      start: [0, 0, 0],
+      cells: [2, 2, 2],
+      distanceAt: (_x, y) => (Number.isInteger(y) ? y - 0.25 : Math.sign(y - 0.25) * 1.7e308),
+    });
+    expect(mesh.normals.length).toBeGreaterThan(0);
+    for (let id = 0; id < mesh.positions.length / 3; id += 1)
+      expect([...mesh.normals.subarray(id * 3, id * 3 + 3)]).toEqual([0, 1, 0]);
+  });
+
+  it("splits a twisted quad so neither triangle faces the solid", () => {
+    // The shorter diagonal of this one quad leaves a triangle facing the negative side.
+    const mesh = createIsosurfaceMesh({
+      cellSize: 1,
+      start: [0, 0, 0],
+      cells: [1, 1, 1],
+      distanceAt: (x, y, z) => x - 0.5 + y * y * z + 8 * y * z * z - 8 * y * y,
+    });
+    expect(mesh.indices.length).toBe(6);
+    for (let i = 0; i < mesh.indices.length; i += 3) {
+      const ids = [0, 1, 2].map((k) => mesh.indices[i + k]);
+      const [a, b, c] = ids.map((id) => vertex(mesh, id));
+      const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      const face = [
+        u[1] * v[2] - u[2] * v[1],
+        u[2] * v[0] - u[0] * v[2],
+        u[0] * v[1] - u[1] * v[0],
+      ];
+      // The field's own gradient in the middle of the triangle.
+      const [, y, z] = [0, 1, 2].map((axis) => (a[axis] + b[axis] + c[axis]) / 3);
+      const gradient = [1, 2 * y * z + 8 * z * z - 16 * y, y * y + 16 * y * z];
+      expect(face[0] * gradient[0] + face[1] * gradient[1] + face[2] * gradient[2]).toBeGreaterThan(
+        0,
+      );
+    }
+  });
+
+  it("stays closed where two sheets touch diagonally, with four triangles on one edge", () => {
+    // Two pockets on opposite corners of a lattice face: the known non-manifold case.
+    const mesh = createIsosurfaceMesh({
+      cellSize: 1,
+      start: [-2, -2, -2],
+      cells: [5, 5, 5],
+      distanceAt: (x, y, z) =>
+        Math.min(Math.hypot(x, y, z), Math.hypot(x - 1, y - 1, z)) - 0.6,
+    });
+    const uses = new Map<string, number>();
+    for (let i = 0; i < mesh.indices.length; i += 3)
+      for (let k = 0; k < 3; k += 1) {
+        const ends = [mesh.indices[i + k], mesh.indices[i + ((k + 1) % 3)]];
+        const edge = ends.sort((p, q) => p - q).join();
+        uses.set(edge, (uses.get(edge) ?? 0) + 1);
+      }
+    const counts = [...uses.values()];
+    expect(counts.filter((count) => count % 2 !== 0)).toEqual([]);
+    expect(counts.filter((count) => count === 4)).toHaveLength(1);
+    expect(Math.max(...counts)).toBe(4);
+  });
+
   it("depends on the field exactly as far out as documented", () => {
     // Block [0, 4) hears from -1.5 to 4.5 cells: nodes -1 to 4, and half a cell for normals.
     let low = Number.POSITIVE_INFINITY;

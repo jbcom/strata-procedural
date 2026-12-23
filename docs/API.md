@@ -782,7 +782,19 @@ needs rebuilding too.
 The method is surface nets: each crossed cell gets one vertex at the mean of its edge crossings. Corners are therefore
 rounded at about one cell, and a wall or gap thinner than a cell can be lost. A crossing is kept at least a hundredth of
 a cell away from a node, so a surface that runs exactly through nodes has no zero-area triangles; it is drawn up to that
-far from its true place. Triangles face the positive side.
+far from its true place.
+
+Triangles face the positive side. Each quad is split along whichever diagonal keeps both triangles closest to their
+vertex normals, and along the shorter one when that makes no difference. Where the field twists faster than a cell can
+follow, neither diagonal may be right and a rare triangle faces the negative side; a smaller `cellSize` helps. The
+split reads the vertex normals, so a `normalAt` that departs far from the field's gradient can steer it badly.
+
+A surface that does not leave the block is closed, with every edge used by an even number of triangles, but it is not
+always manifold. Each cell has one vertex, so where two sheets touch diagonally (two inside nodes on opposite corners
+of a cell face, the other two outside) an edge is shared by four triangles. Renderers and ray casts are unaffected.
+Code that needs a manifold, such as half-edge structures, some physics and CSG libraries or 3D printing, should check
+for such edges and repair them by splitting vertices, or use another extractor. A smaller `cellSize` or a field whose
+sheets stay more than a cell apart avoids most cases, without guaranteeing it.
 
 Normals are the field's normalized gradient over one cell, or `normalAt(point)`, which is normalized. Where the gradient
 is exactly zero the normal is +Y. UVs are the vertex's X and Z, or `uvAt(point, normal)`; triplanar materials need
